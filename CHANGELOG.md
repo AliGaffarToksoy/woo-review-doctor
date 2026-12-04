@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* Split per-product unreplied negative counts by verified purchase
+  in CLI text/JSON output and the web demo.
+
 ## 1.0.0 - 2026-11-20
 
 Initial release.
