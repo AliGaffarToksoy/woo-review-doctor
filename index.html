@@ -431,7 +431,7 @@ function summarizeReviews(reviews, findings) {
     perProduct: perProduct
   };
 }
-function formatText(findings, summary) {
+function formatText(findings, summary, reviews, asOf) {
   var lines = findings.map(findingStr);
   lines.push("");
   lines.push("Reviews: " + summary.reviews + ", findings: " + summary.findings +
@@ -450,6 +450,22 @@ function formatText(findings, summary) {
       " reviews, avg " + fmtF(row.averageRating, 2) + ", 5:" + d["5"] + " 4:" + d["4"] +
       " 3:" + d["3"] + " 2:" + d["2"] + " 1:" + d["1"] + ", unreplied negatives: " + row.unrepliedNegatives + " (" + row.verifiedUnrepliedNegatives + " verified)");
   });
+  var queue = reviews.filter(function (review) {
+    return review.status === "approved" && review.rating !== null &&
+      review.rating <= 2 && !review.replied;
+  }).sort(function (a, b) {
+    if (a.date === null) return b.date === null ? 0 : 1;
+    if (b.date === null) return -1;
+    return a.date.t - b.date.t;
+  });
+  if (queue.length) {
+    lines.push("", "Reply queue (oldest first):", "Review | Product | Rating | Days waiting");
+    queue.forEach(function (review) {
+      var waiting = review.date === null ? "unknown" : fmtF((asOf.t - review.date.t) / DAY, 1);
+      lines.push(review.id + " | " + (review.productId || "(no product)") + " | " +
+        review.rating + " | " + waiting);
+    });
+  }
   if (summary.findings === 0) { lines.push(""); lines.push("All reviews clean."); }
   return lines.join("\n") + "\n";
 }
@@ -474,7 +490,7 @@ window.runTool = function (inputText, options) {
   catch (e) { return "ERROR: " + e.message + "\n"; }
   var findings = parsed.findings.concat(auditReviews(parsed.reviews, asOf, replyDays, minReviews));
   var summary = summarizeReviews(parsed.reviews, findings);
-  return formatText(findings, summary);
+  return formatText(findings, summary, parsed.reviews, asOf);
 };
 </script>
 <script>

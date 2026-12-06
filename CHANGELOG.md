@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Show an oldest-first reply queue in CLI text output and the web demo;
+  keep undated reviews last and JSON output unchanged.
+
 * Split per-product unreplied negative counts by verified purchase
   in CLI text/JSON output and the web demo.
 

@@ -476,7 +476,7 @@ def summarize(reviews, findings, as_of,
             "per_product": per_product}
 
 
-def render_text(reviews, findings, summary):
+def render_text(reviews, findings, summary, as_of=None):
     """Render the text report."""
     lines = [str(item) for item in findings]
     lines.append("")
@@ -506,6 +506,25 @@ def render_text(reviews, findings, summary):
                distribution["3"], distribution["2"],
                distribution["1"], row["unreplied_negatives"],
                row["verified_unreplied_negatives"]))
+    queue = sorted(
+        (review for review in reviews
+         if review["status"] == "approved"
+         and review["rating"] is not None and review["rating"] <= 2
+         and not review["replied"]),
+        key=lambda review: (review["date"] is None,
+                            review["date"] or datetime.max.replace(
+                                tzinfo=timezone.utc)))
+    if queue:
+        lines.extend(["", "Reply queue (oldest first):",
+                      "Review | Product | Rating | Days waiting"])
+        for review in queue:
+            waiting = "unknown"
+            if as_of is not None and review["date"] is not None:
+                waiting = "%.1f" % (
+                    (as_of - review["date"]).total_seconds() / 86400.0)
+            lines.append("%s | %s | %d | %s" % (
+                review["id"], review["product_id"] or "(no product)",
+                review["rating"], waiting))
     if summary["findings"] == 0:
         lines.append("")
         lines.append("All reviews clean.")
@@ -587,7 +606,7 @@ def main(argv=None):
     if args.json:
         report = render_json(reviews, findings, summary)
     else:
-        report = render_text(reviews, findings, summary)
+        report = render_text(reviews, findings, summary, as_of)
     if args.out is not None:
         try:
             with open(args.out, "w", encoding="utf-8") as handle:
