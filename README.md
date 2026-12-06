@@ -201,6 +201,16 @@ P-206 Wool Scarf: 4 reviews, avg 5.00, 5:4 4:0 3:0 2:0 1:0, unreplied negatives:
 P-207 Desk Lamp: 3 reviews, avg 2.50, 5:0 4:1 3:0 2:0 1:1, unreplied negatives: 0 (0 verified)
 P-208 Canvas Wall Art: 2 reviews, avg 4.00, 5:1 4:0 3:1 2:0 1:0, unreplied negatives: 0 (0 verified)
 P-209 Leather Wallet: 1 reviews, avg 5.00, 5:1 4:0 3:0 2:0 1:0, unreplied negatives: 0 (0 verified)
+
+Reply queue (oldest first):
+Review | Product | Rating | Days waiting
+R-106 | P-203 | 1 | 12.6
+R-107 | P-203 | 1 | 12.6
+R-102 | P-201 | 2 | 7.6
+R-110 | P-205 | 2 | 5.6
+R-105 | P-203 | 1 | 3.6
+R-101 | P-201 | 1 | 0.6
+R-101 | P-201 | 1 | 0.6
 ```
 
 The sample has 28 rows; the malformed row 27 is skipped,
@@ -257,6 +267,10 @@ Fake-review pattern findings: 0, products with too few reviews: 0
 
 Per-product rating summary:
 P-401 Cotton Tote Bag: 2 reviews, avg 3.00, 5:1 4:0 3:0 2:0 1:1, unreplied negatives: 1 (1 verified)
+
+Reply queue (oldest first):
+Review | Product | Rating | Days waiting
+R-401 | P-401 | 1 | 0.6
 ```
 
 A shorter reply window escalates the same review to an
@@ -278,6 +292,10 @@ Fake-review pattern findings: 0, products with too few reviews: 1
 
 Per-product rating summary:
 P-401 Cotton Tote Bag: 2 reviews, avg 3.00, 5:1 4:0 3:0 2:0 1:1, unreplied negatives: 1 (1 verified)
+
+Reply queue (oldest first):
+Review | Product | Rating | Days waiting
+R-401 | P-401 | 1 | 0.6
 ```
 
 `--json` emits the summary and the findings as JSON, and
@@ -398,7 +416,7 @@ reviews rated 1 or 2 count in either total.
 python3 -m unittest discover -s tests -v
 ```
 
-78 tests, all passing: timestamp and rating parsing,
+82 tests, all passing: timestamp and rating parsing,
 replied value parsing, header aliases and BOM handling,
 malformed rows, duplicate and missing review ids, missing
 product ids, invalid ratings and timestamps, future
@@ -412,6 +430,18 @@ and `--min-reviews` flags, configurable `--fake-author-count`
 and its input validation, and `--check` and `--strict`
 exit codes. The new cases cover verified purchase counts and missing values.
 Run `node tests/test_web_verified.cjs` for web/CLI parity checks.
+
+### Reply queue
+
+Text reports and the web demo list approved, unanswered 1- and 2-star
+reviews after the product summary, oldest first. This puts overdue
+reviews before those within the reply window. Equal timestamps retain
+CSV order, including duplicate IDs. Missing or invalid dates go last
+with `unknown` days waiting; future dates retain negative ages. The
+queue does not change JSON output.
+
+Run `node tests/test_web_queue.cjs` for queue ordering and web/CLI parity
+with different reply windows.
 
 ## License
 
