@@ -416,7 +416,7 @@ reviews rated 1 or 2 count in either total.
 python3 -m unittest discover -s tests -v
 ```
 
-82 tests, all passing: timestamp and rating parsing,
+87 tests, all passing: timestamp and rating parsing,
 replied value parsing, header aliases and BOM handling,
 malformed rows, duplicate and missing review ids, missing
 product ids, invalid ratings and timestamps, future
